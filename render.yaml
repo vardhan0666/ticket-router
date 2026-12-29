@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: ticketrouter-api-vardhan0666
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: TICKETROUTER_CORS_ORIGINS
+        value: https://ticketrouter-web-vardhan0666.onrender.com
+      - key: TICKETROUTER_DB
+        value: /tmp/ticketrouter.db
+
+  - type: web
+    name: ticketrouter-web-vardhan0666
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://ticketrouter-api-vardhan0666.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
